@@ -11,7 +11,7 @@ import {
   validateTripDetails,
 } from '@/domain/services/trip.service';
 import { mapTripRow, type TripRow } from '@/infrastructure/database/mappers/trip.mapper';
-import { getConfirmedSeatCount } from './sqlite.helpers';
+import { getConfirmedReservationSummary, getConfirmedSeatCount } from './sqlite.helpers';
 
 const TRIP_COLUMNS = `
   id,
@@ -102,6 +102,7 @@ export class SQLiteTripRepository implements TripRepository {
   async save(trip: Trip): Promise<Trip> {
     const details = validateTripDetails(trip);
     const tripToSave: Trip = { ...trip, ...details };
+    let savedTrip = tripToSave;
 
     await this.database.withExclusiveTransactionAsync(async (transaction) => {
       const currentTrip = await findTripById(transaction, tripToSave.id);
@@ -110,13 +111,27 @@ export class SQLiteTripRepository implements TripRepository {
         throw new TripNotFoundError(tripToSave.id);
       }
 
-      const occupiedSeats = await getConfirmedSeatCount(transaction, tripToSave.id);
+      const summary = await getConfirmedReservationSummary(transaction, tripToSave.id);
+      const occupiedSeats = summary.confirmedSeatCount;
 
       assertTripUpdateIsAllowed(currentTrip, tripToSave, occupiedSeats);
       assertCapacityIsAvailable(tripToSave.capacity, occupiedSeats);
 
       if (tripToSave.status === TRIP_STATUS.CANCELLED) {
         assertTripCanBeCancelled(occupiedSeats);
+      }
+
+      if (
+        currentTrip.status === TRIP_STATUS.SCHEDULED &&
+        tripToSave.status !== TRIP_STATUS.SCHEDULED &&
+        currentTrip.historySnapshotAt === null
+      ) {
+        savedTrip = {
+          ...tripToSave,
+          historyReservationCount: summary.confirmedReservationCount,
+          historySeatCount: summary.confirmedSeatCount,
+          historySnapshotAt: tripToSave.updatedAt,
+        };
       }
 
       const result = await transaction.runAsync(
@@ -131,20 +146,26 @@ export class SQLiteTripRepository implements TripRepository {
           contact_phone_2 = ?,
           notes = ?,
           status = ?,
+          history_reservation_count = ?,
+          history_seat_count = ?,
+          history_snapshot_at = ?,
           updated_at = ?
         WHERE id = ?;`,
-        tripToSave.origin,
-        tripToSave.destination,
-        tripToSave.travelDate,
-        tripToSave.departureTime,
-        tripToSave.pricePerPerson,
-        tripToSave.capacity,
-        tripToSave.contactPhone1,
-        tripToSave.contactPhone2,
-        tripToSave.notes,
-        tripToSave.status,
-        tripToSave.updatedAt,
-        tripToSave.id,
+        savedTrip.origin,
+        savedTrip.destination,
+        savedTrip.travelDate,
+        savedTrip.departureTime,
+        savedTrip.pricePerPerson,
+        savedTrip.capacity,
+        savedTrip.contactPhone1,
+        savedTrip.contactPhone2,
+        savedTrip.notes,
+        savedTrip.status,
+        savedTrip.historyReservationCount,
+        savedTrip.historySeatCount,
+        savedTrip.historySnapshotAt,
+        savedTrip.updatedAt,
+        savedTrip.id,
       );
 
       if (result.changes !== 1) {
@@ -152,7 +173,7 @@ export class SQLiteTripRepository implements TripRepository {
       }
     });
 
-    return tripToSave;
+    return savedTrip;
   }
 
   getConfirmedSeatCount(tripId: number): Promise<number> {

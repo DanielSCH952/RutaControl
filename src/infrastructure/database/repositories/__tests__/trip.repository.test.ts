@@ -31,7 +31,7 @@ function createTransactionMock(currentTrip: Trip, occupiedSeats: number) {
   const getFirstAsync = jest
     .fn()
     .mockResolvedValueOnce(toRow(currentTrip))
-    .mockResolvedValueOnce({ occupied_seats: occupiedSeats });
+    .mockResolvedValueOnce({ confirmed_reservations: 0, occupied_seats: occupiedSeats });
   const runAsync = jest.fn().mockResolvedValue({ changes: 1, lastInsertRowId: 0 });
   const transaction = { getFirstAsync, runAsync } as unknown as SQLiteDatabase;
   const withExclusiveTransactionAsync = jest.fn(

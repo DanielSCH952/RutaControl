@@ -12,6 +12,12 @@ export type TripDetailsInput = {
   notes?: string | null;
 };
 
+export type CreateTripInput = Omit<
+  TripDetailsInput,
+  'capacity' | 'contactPhone1' | 'contactPhone2'
+> &
+  Partial<Pick<TripDetailsInput, 'capacity' | 'contactPhone1' | 'contactPhone2'>>;
+
 export type TripDetails = {
   origin: string;
   destination: string;
