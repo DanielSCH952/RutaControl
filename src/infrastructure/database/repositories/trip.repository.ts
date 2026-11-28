@@ -11,6 +11,7 @@ import {
   validateTripDetails,
 } from '@/domain/services/trip.service';
 import { mapTripRow, type TripRow } from '@/infrastructure/database/mappers/trip.mapper';
+import { getConfirmedSeatCount } from './sqlite.helpers';
 
 const TRIP_COLUMNS = `
   id,
@@ -31,10 +32,6 @@ const TRIP_COLUMNS = `
   updated_at
 `;
 
-type OccupiedSeatsRow = {
-  occupied_seats: number;
-};
-
 async function findTripById(database: SQLiteDatabase, tripId: number): Promise<Trip | null> {
   const row = await database.getFirstAsync<TripRow>(
     `SELECT ${TRIP_COLUMNS} FROM trips WHERE id = ?;`,
@@ -42,20 +39,6 @@ async function findTripById(database: SQLiteDatabase, tripId: number): Promise<T
   );
 
   return row ? mapTripRow(row) : null;
-}
-
-async function getConfirmedSeatCount(
-  database: SQLiteDatabase,
-  tripId: number,
-): Promise<number> {
-  const row = await database.getFirstAsync<OccupiedSeatsRow>(
-    `SELECT COALESCE(SUM(seat_count), 0) AS occupied_seats
-     FROM reservations
-     WHERE trip_id = ? AND status = 'CONFIRMED';`,
-    tripId,
-  );
-
-  return row?.occupied_seats ?? 0;
 }
 
 export class SQLiteTripRepository implements TripRepository {
