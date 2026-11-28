@@ -1,18 +1,85 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { initializeDatabase } from '@/infrastructure/database/initialize';
 
-SplashScreen.preventAutoHideAsync();
+type InitializationState =
+  | { status: 'loading' }
+  | { status: 'ready' }
+  | { status: 'error'; message: string };
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const [initialization, setInitialization] = useState<InitializationState>({
+    status: 'loading',
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    initializeDatabase()
+      .then(() => {
+        if (isMounted) {
+          setInitialization({ status: 'ready' });
+        }
+      })
+      .catch((error: unknown) => {
+        if (isMounted) {
+          setInitialization({
+            status: 'error',
+            message: error instanceof Error ? error.message : 'Error desconocido.',
+          });
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (initialization.status === 'error') {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.title}>No se pudo iniciar RutaControl</Text>
+        <Text style={styles.message}>{initialization.message}</Text>
+      </View>
+    );
+  }
+
+  if (initialization.status === 'loading') {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#208AEF" />
+        <Text style={styles.message}>Preparando la base de datos…</Text>
+      </View>
+    );
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+    </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    padding: 24,
+    backgroundColor: '#FFFFFF',
+  },
+  title: {
+    color: '#17202A',
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  message: {
+    color: '#566573',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+});
