@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { initializeDatabase } from '@/infrastructure/database/initialize';
+import { colors } from '@/theme/tokens';
 
 type InitializationState =
   | { status: 'loading' }
@@ -49,7 +50,7 @@ export default function RootLayout() {
   if (initialization.status === 'loading') {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#208AEF" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.message}>Preparando la base de datos…</Text>
       </View>
     );
@@ -58,6 +59,7 @@ export default function RootLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="trips" />
     </Stack>
   );
 }
@@ -69,16 +71,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 16,
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
   },
   title: {
-    color: '#17202A',
+    color: colors.text,
     fontSize: 20,
     fontWeight: '600',
     textAlign: 'center',
   },
   message: {
-    color: '#566573',
+    color: colors.textMuted,
     fontSize: 16,
     textAlign: 'center',
   },
