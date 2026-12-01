@@ -150,6 +150,12 @@ export function TripDetailScreen() {
         onEdit={() =>
           router.push({ pathname: '/trips/edit/[id]', params: { id: String(tripId) } })
         }
+        onReservations={() =>
+          router.push({
+            pathname: '/reservations/trip/[tripId]',
+            params: { tripId: String(tripId) },
+          })
+        }
         pendingAction={pendingAction}
         snapshot={snapshot}
       />

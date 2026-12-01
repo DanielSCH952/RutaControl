@@ -16,6 +16,7 @@ type TripDetailsViewProps = {
   error: string | null;
   pendingAction: 'complete' | 'cancel' | null;
   onEdit: () => void;
+  onReservations: () => void;
   onComplete: () => void;
   onCancel: () => void;
 };
@@ -34,6 +35,7 @@ export function TripDetailsView({
   error,
   pendingAction,
   onEdit,
+  onReservations,
   onComplete,
   onCancel,
 }: TripDetailsViewProps) {
@@ -85,6 +87,17 @@ export function TripDetailsView({
               La disponibilidad operativa solo se muestra para viajes programados.
             </Text>
           )}
+        </SectionCard>
+
+        <SectionCard eyebrow="Pasajeros" title="Reservaciones">
+          <Text style={styles.mutedText}>
+            Consulta los pasajeros, registra nuevas reservaciones y gestiona su estado.
+          </Text>
+          <AppButton
+            label="Gestionar reservaciones"
+            onPress={onReservations}
+            testID="trip-reservations-button"
+          />
         </SectionCard>
 
         <SectionCard eyebrow="Recorrido" title="Ruta y horarios estimados">

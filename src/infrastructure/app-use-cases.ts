@@ -1,3 +1,6 @@
+import { CancelReservation } from '@/application/use-cases/reservations/cancel-reservation';
+import { CreateReservation } from '@/application/use-cases/reservations/create-reservation';
+import { GetReservationById } from '@/application/use-cases/reservations/get-reservation-by-id';
 import { GetReservationsByTrip } from '@/application/use-cases/reservations/get-reservations-by-trip';
 import { CreateRoutePoint } from '@/application/use-cases/route-points/create-route-point';
 import { CreateRoute } from '@/application/use-cases/route-points/create-route';
@@ -40,6 +43,13 @@ async function createAppUseCases() {
     deleteRoutePoint: new DeleteRoutePoint(routePointRepository, tripRepository),
     reorderRoutePoints: new ReorderRoutePoints(routePointRepository, tripRepository),
     getReservationsByTrip: new GetReservationsByTrip(reservationRepository, tripRepository),
+    getReservationById: new GetReservationById(reservationRepository),
+    createReservation: new CreateReservation(
+      reservationRepository,
+      tripRepository,
+      routePointRepository,
+    ),
+    cancelReservation: new CancelReservation(reservationRepository),
   };
 }
 
