@@ -8,6 +8,8 @@ import type { Reservation } from '@/domain/entities/reservation';
 import { ReservationDetailsView } from '@/features/reservations/components/ReservationDetailsView';
 import { loadTripSnapshot, type TripSnapshot } from '@/features/trips/services/trip-data';
 import { getErrorMessage, parseTripId } from '@/features/trips/utils/trip-formatters';
+import { openNativeShare } from '@/features/sharing/services/native-share';
+import { buildReservationShareText } from '@/features/sharing/services/share-text';
 import { getAppUseCases, type AppUseCases } from '@/infrastructure/app-use-cases';
 
 type DetailState = { reservation: Reservation; tripSnapshot: TripSnapshot };
@@ -67,6 +69,24 @@ export function ReservationDetailScreen() {
       setError(message);
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const shareReservation = async () => {
+    if (!detail) {
+      return;
+    }
+
+    try {
+      await openNativeShare(
+        buildReservationShareText({
+          trip: detail.tripSnapshot.trip,
+          reservation: detail.reservation,
+          routePoints: detail.tripSnapshot.routePoints,
+        }),
+      );
+    } catch (shareError) {
+      setError(getErrorMessage(shareError, 'No se pudo abrir el menú de compartir.'));
     }
   };
 
@@ -138,6 +158,7 @@ export function ReservationDetailScreen() {
         cancelling={cancelling}
         error={error}
         onCancel={confirmCancellation}
+        onShare={() => void shareReservation()}
         reservation={detail.reservation}
         tripSnapshot={detail.tripSnapshot}
       />

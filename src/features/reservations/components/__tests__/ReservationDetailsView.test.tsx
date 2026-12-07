@@ -51,6 +51,7 @@ describe('componentes de reservaciones', () => {
           cancelling={false}
           error={null}
           onCancel={onCancel}
+          onShare={jest.fn()}
           reservation={reservation}
           tripSnapshot={tripSnapshot(reservation)}
         />,
@@ -71,6 +72,7 @@ describe('componentes de reservaciones', () => {
           cancelling={false}
           error={null}
           onCancel={jest.fn()}
+          onShare={jest.fn()}
           reservation={reservation}
           tripSnapshot={tripSnapshot(reservation)}
         />,

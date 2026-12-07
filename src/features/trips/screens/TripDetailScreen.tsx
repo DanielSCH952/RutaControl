@@ -10,6 +10,8 @@ import {
   type TripSnapshot,
 } from '@/features/trips/services/trip-data';
 import { getErrorMessage, parseTripId } from '@/features/trips/utils/trip-formatters';
+import { openNativeShare } from '@/features/sharing/services/native-share';
+import { buildTripShareText } from '@/features/sharing/services/share-text';
 import { getAppUseCases } from '@/infrastructure/app-use-cases';
 
 type TripAction = 'complete' | 'cancel';
@@ -42,6 +44,26 @@ export function TripDetailScreen() {
       void loadTrip();
     }, [loadTrip]),
   );
+
+  const shareReservationList = async () => {
+    if (!snapshot) {
+      return;
+    }
+
+    try {
+      const shareText = buildTripShareText({
+        trip: snapshot.trip,
+        reservations: snapshot.reservations,
+        routePoints: snapshot.routePoints,
+      });
+      if (shareText === null) {
+        return;
+      }
+      await openNativeShare(shareText);
+    } catch (shareError) {
+      setError(getErrorMessage(shareError, 'No se pudo abrir el menú de compartir.'));
+    }
+  };
 
   const executeAction = async (action: TripAction) => {
     if (tripId === null || pendingAction) {
@@ -156,6 +178,7 @@ export function TripDetailScreen() {
             params: { tripId: String(tripId) },
           })
         }
+        onShareList={() => void shareReservationList()}
         pendingAction={pendingAction}
         snapshot={snapshot}
       />

@@ -8,6 +8,7 @@ import { TripStatusBadge } from '@/features/trips/components/TripStatusBadge';
 import type { TripSnapshot } from '@/features/trips/services/trip-data';
 import { getTripActions } from '@/features/trips/utils/trip-availability';
 import { formatMoney, formatTravelDate } from '@/features/trips/utils/trip-formatters';
+import { RESERVATION_STATUS } from '@/domain/enums/reservation-status';
 import { TRIP_STATUS } from '@/domain/enums/trip-status';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -17,6 +18,7 @@ type TripDetailsViewProps = {
   pendingAction: 'complete' | 'cancel' | null;
   onEdit: () => void;
   onReservations: () => void;
+  onShareList: () => void;
   onComplete: () => void;
   onCancel: () => void;
 };
@@ -36,12 +38,16 @@ export function TripDetailsView({
   pendingAction,
   onEdit,
   onReservations,
+  onShareList,
   onComplete,
   onCancel,
 }: TripDetailsViewProps) {
   const { trip, routePoints, occupiedSeats, availableSeats } = snapshot;
   const actions = getTripActions(trip, occupiedSeats);
   const isScheduled = trip.status === TRIP_STATUS.SCHEDULED;
+  const hasConfirmedReservations = snapshot.reservations.some(
+    (reservation) => reservation.status === RESERVATION_STATUS.CONFIRMED,
+  );
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -98,6 +104,14 @@ export function TripDetailsView({
             onPress={onReservations}
             testID="trip-reservations-button"
           />
+          {hasConfirmedReservations ? (
+            <AppButton
+              label="Compartir lista de reservaciones"
+              onPress={onShareList}
+              variant="secondary"
+              testID="share-trip-list-button"
+            />
+          ) : null}
         </SectionCard>
 
         <SectionCard eyebrow="Recorrido" title="Ruta y horarios estimados">

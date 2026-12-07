@@ -19,6 +19,7 @@ type ReservationDetailsViewProps = {
   tripSnapshot: TripSnapshot;
   error: string | null;
   cancelling: boolean;
+  onShare: () => void;
   onCancel: () => void;
 };
 
@@ -27,6 +28,7 @@ export function ReservationDetailsView({
   tripSnapshot,
   error,
   cancelling,
+  onShare,
   onCancel,
 }: ReservationDetailsViewProps) {
   const { trip, routePoints, availableSeats } = tripSnapshot;
@@ -93,6 +95,13 @@ export function ReservationDetailsView({
         <SectionCard eyebrow="Opcional" title="Observaciones">
           <Text style={styles.notes}>{reservation.notes ?? 'Sin observaciones.'}</Text>
         </SectionCard>
+
+        <AppButton
+          label="Compartir reservación"
+          onPress={onShare}
+          variant="secondary"
+          testID="share-reservation-button"
+        />
 
         {canShowReservationCancellation(reservation) ? (
           <AppButton
