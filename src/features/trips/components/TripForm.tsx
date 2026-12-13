@@ -87,7 +87,7 @@ export function TripForm({
               label="Origen"
               locked={generalLocked}
               name="origin"
-              placeholder="Ej. Huejutla"
+              placeholder="Ej. San Juan Xiutetelco"
               testID="trip-origin-input"
             />
             <ControlledInput
@@ -96,7 +96,7 @@ export function TripForm({
               label="Destino"
               locked={generalLocked}
               name="destination"
-              placeholder="Ej. Pachuca"
+              placeholder="Ej. Puebla"
               testID="trip-destination-input"
             />
             <View style={styles.twoColumns}>

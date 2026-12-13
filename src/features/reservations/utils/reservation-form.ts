@@ -1,4 +1,4 @@
-import type { ReservationInput } from '@/domain/entities/reservation';
+import type { Reservation, ReservationInput } from '@/domain/entities/reservation';
 import type { RoutePoint } from '@/domain/entities/route-point';
 import type { Trip } from '@/domain/entities/trip';
 import type { ReservationFormValues } from '@/features/reservations/validators/reservation-form.schema';
@@ -44,5 +44,25 @@ export function toReservationInput(values: ReservationFormValues): ReservationIn
     pricePerPerson: priceInputToCents(values.price),
     notes: values.notes || null,
     customLocationsConfirmed: values.customLocationsConfirmed,
+  };
+}
+
+export function reservationToFormValues(reservation: Reservation): ReservationFormValues {
+  return {
+    passengerName: reservation.passengerName,
+    passengerPhone: reservation.passengerPhone ?? '',
+    boardingMode: reservation.boardingPointId !== null ? 'official' : 'custom',
+    boardingPointId:
+      reservation.boardingPointId !== null ? String(reservation.boardingPointId) : '',
+    boardingCustom: reservation.boardingCustom ?? '',
+    dropoffMode: reservation.dropoffPointId !== null ? 'official' : 'custom',
+    dropoffPointId:
+      reservation.dropoffPointId !== null ? String(reservation.dropoffPointId) : '',
+    dropoffCustom: reservation.dropoffCustom ?? '',
+    boardingTime: reservation.boardingTime,
+    seatCount: String(reservation.seatCount),
+    price: centsToPriceInput(reservation.pricePerPerson),
+    notes: reservation.notes ?? '',
+    customLocationsConfirmed: false,
   };
 }
